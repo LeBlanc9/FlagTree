@@ -24,6 +24,7 @@ add_triton_library(MetaxCommonIRLayouts
   CommonIRLowerAsyncGroups.cpp
   CommonIROptimizeSharedLayouts.cpp
   DotLayoutPlanner.cpp
+  TTGIRLayoutCandidates.cpp
 
   DEPENDS
   MetaxCommonIRToTTGIRPassIncGen

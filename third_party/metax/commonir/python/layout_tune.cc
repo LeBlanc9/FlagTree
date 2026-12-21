@@ -1,4 +1,5 @@
 #include "triton/Conversion/CommonIRToTTGIR/DotLayoutPlanner.h"
+#include "triton/Conversion/CommonIRToTTGIR/TTGIRLayoutCandidates.h"
 
 #include "mlir/IR/Diagnostics.h"
 #include "llvm/Support/raw_ostream.h"
@@ -53,6 +54,23 @@ py::list enumerateDotLayoutPlanDescriptions(mlir::ModuleOp &module,
 } // namespace
 
 void init_triton_metax_layout_tune(py::module &&m) {
+  m.def(
+      "generate_ttgir_layout_candidates",
+      [](mlir::ModuleOp module, unsigned maxAlternatives) {
+        using namespace pybind11::literals;
+        py::list result;
+        for (const auto &candidate :
+             mlir::triton::metax::generateTTGIRLayoutCandidates(
+                 module, maxAlternatives))
+          result.append(py::dict("region"_a = candidate.region,
+                                 "layout"_a = candidate.layout,
+                                 "ttgir"_a = candidate.ttgir));
+        return result;
+      },
+      py::arg("module"), py::arg("max_alternatives") = 16,
+      "Generate verified blocked-layout variants of optimized MetaX TTGIR. "
+      "Region -1 is the unmodified input. Call before clearing layout hints "
+      "when explicit user layouts must be preserved.");
   m.def(
       "enumerate_dot_layout_plans", &enumerateDotLayoutPlanDescriptions,
       py::arg("module"), py::arg("capability"), py::arg("num_warps"),
